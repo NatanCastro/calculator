@@ -1,15 +1,6 @@
-import { None, Some, type Option } from "ts-results"
-import { ActionType, type Actions } from "../action"
-import { next } from "./utils"
-
-
-
-export enum MathNumberType {
-  Number = "Number",
-  Pi = "Pi"
-}
-
-export type MathNumber = { id: "number", type: MathNumberType, value: string }
+import { Err, Ok, type Result } from "ts-results"
+import { ActionType, type Actions } from "../action/types"
+import { mathError, type MathError } from "./error"
 
 export enum MathOperatorType {
   Sum = "Sum",
@@ -22,171 +13,64 @@ export enum MathOperatorType {
   Root = "Root",
 }
 
-export type MathOperator = { id: "operator", type: MathOperatorType, value: string }
+/** `position` is the character offset of the token in the expression text. */
+export type MathNumber = { id: "number"; value: number; text: string; position: number }
+export type MathOperator = { id: "operator"; type: MathOperatorType; text: string; position: number }
+export type MathBlock = { id: "open" | "close"; text: string; position: number }
 
-export enum MathBlockType {
-  OpenParenthesis = "OpenParenthesis",
-  CloseParenthesis = "CloseParenthesis",
+export type MathToken = MathNumber | MathOperator | MathBlock
+
+const operatorTypes: Partial<Record<ActionType, MathOperatorType>> = {
+  [ActionType.Sum]: MathOperatorType.Sum,
+  [ActionType.Subtract]: MathOperatorType.Subtract,
+  [ActionType.Multiply]: MathOperatorType.Multiply,
+  [ActionType.Divide]: MathOperatorType.Divide,
+  [ActionType.Percent]: MathOperatorType.Percent,
+  [ActionType.Mod]: MathOperatorType.Mod,
+  [ActionType.Exponent]: MathOperatorType.Exponent,
+  [ActionType.Root]: MathOperatorType.Root,
 }
 
-export type MathBlock = { id: "block", type: MathBlockType, value: string }
+/** Turns calculator actions into tokens, joining consecutive digits into one number. */
+export function tokenize(actions: Actions): Result<MathToken[], MathError> {
+  const tokens: MathToken[] = []
+  let position = 0
+  let i = 0
 
+  while (i < actions.length) {
+    const action = actions[i]
+    const start = position
 
-export type MathValue = MathNumber | MathOperator | MathBlock
-
-export type MathExpression = MathValue[]
-
-function createNumber(value: string): MathNumber {
-  if (value === "pi") {
-    return { id: "number", type: MathNumberType.Pi, value } satisfies MathNumber
-  } else {
-    return { id: "number", type: MathNumberType.Number, value } satisfies MathNumber
-  }
-}
-
-function createOperator(type: MathOperatorType): MathOperator {
-  switch (type) {
-    case MathOperatorType.Sum:
-      return { id: "operator", type, value: "+" } satisfies MathOperator
-    case MathOperatorType.Subtract:
-      return { id: "operator", type, value: "-" } satisfies MathOperator
-    case MathOperatorType.Multiply:
-      return { id: "operator", type, value: "*" } satisfies MathOperator
-    case MathOperatorType.Divide:
-      return { id: "operator", type, value: "/" } satisfies MathOperator
-    case MathOperatorType.Percent:
-      return { id: "operator", type, value: "%" } satisfies MathOperator
-    case MathOperatorType.Mod:
-      return { id: "operator", type, value: "mod" } satisfies MathOperator
-    case MathOperatorType.Exponent:
-      return { id: "operator", type, value: "^" } satisfies MathOperator
-    case MathOperatorType.Root:
-      return { id: "operator", type, value: "√" } satisfies MathOperator
-    default:
-      throw new Error("Unexpected type")
-  }
-}
-
-function createBlock(type: MathBlockType): MathBlock {
-  switch (type) {
-    case MathBlockType.OpenParenthesis:
-      return { id: "block", type, value: "(" } satisfies MathBlock
-    case MathBlockType.CloseParenthesis:
-      return { id: "block", type, value: ")" } satisfies MathBlock
-    default:
-      throw new Error("Unexpected type")
-  }
-}
-
-export function isMathNumber(value: MathValue): value is MathNumber {
-  return value.id === "number";
-}
-
-export function isMathOperator(value: MathValue): value is MathOperator {
-  return value.id === "operator";
-}
-
-export function isMathBlock(value: MathValue): value is MathBlock {
-  return value.id === "block";
-}
-
-export function mathExressionToString(tokens: MathExpression): string {
-  return tokens.map(token => token.value).join("")
-}
-
-export function isMathOperatorType(type: MathOperatorType | MathNumberType): type is MathOperatorType {
-  switch (type) {
-    case MathOperatorType.Sum:
-    case MathOperatorType.Subtract:
-    case MathOperatorType.Multiply:
-    case MathOperatorType.Divide:
-    case MathOperatorType.Percent:
-    case MathOperatorType.Mod:
-    case MathOperatorType.Exponent:
-    case MathOperatorType.Root:
-      return true
-    default:
-      return false
-  }
-}
-
-
-function extractNumber(actions: Actions): Option<[MathNumber, Actions]> {
-  function aux(actions: Actions, acc: string): Option<[MathNumber, Actions]> {
-    const result = next(actions)
-    if (result.none) {
-      if (acc === "") return None
-      else return Some(
-        [
-          createNumber(acc),
-          actions
-        ] satisfies [MathNumber, Actions]
-      )
-    }
-    const [action, rest] = result.unwrap()
-
-    if (action.type !== ActionType.Number) {
-      return Some(
-        [
-          createNumber(acc),
-          [action].concat(rest)
-        ] satisfies [MathNumber, Actions]
-      )
+    if (action.type === ActionType.Number) {
+      let text = ""
+      while (i < actions.length && actions[i].type === ActionType.Number) {
+        text += actions[i].value
+        position += actions[i].value.length
+        i++
+      }
+      const normalized = text.replace(/,/g, ".")
+      const value = Number(normalized.startsWith(".") ? `0${normalized}` : normalized)
+      if ((normalized.match(/\./g) ?? []).length > 1 || Number.isNaN(value)) {
+        return Err(mathError("Invalid number", start))
+      }
+      tokens.push({ id: "number", value, text, position: start })
+      continue
     }
 
-    if (acc === "" && action.value === ",") {
-      return aux(rest, "0.")
-    }
-    if (action.value === ",") {
-      return aux(rest, acc.concat("."))
-    }
+    position += action.value.length
+    i++
 
-    return aux(rest, acc + action.value)
+    const operatorType = operatorTypes[action.type]
+    if (operatorType) {
+      tokens.push({ id: "operator", type: operatorType, text: action.value, position: start })
+    } else if (action.type === ActionType.Pi) {
+      tokens.push({ id: "number", value: Math.PI, text: action.value, position: start })
+    } else if (action.type === ActionType.OpenBlock) {
+      tokens.push({ id: "open", text: action.value, position: start })
+    } else if (action.type === ActionType.CloseBlock) {
+      tokens.push({ id: "close", text: action.value, position: start })
+    }
   }
 
-  return aux(actions, "")
-}
-
-export function tokensFromActions(actions: Actions): Option<MathExpression> {
-  function aux(actions: Actions, tokens: MathExpression): Option<MathExpression> {
-    const result = next(actions)
-    if (result.none) {
-      return Some(tokens)
-    }
-    const [action, rest] = result.unwrap()
-    switch (action.type) {
-      case ActionType.Number:
-        const result = extractNumber([action].concat(rest))
-        if (result.none) {
-          return None
-        }
-        const [number, nextActions] = result.unwrap()
-        return aux(nextActions, tokens.concat([number]))
-      case ActionType.Pi:
-        return aux(rest, tokens.concat([createNumber("pi")]))
-      case ActionType.Sum:
-        return aux(rest, tokens.concat([createOperator(MathOperatorType.Sum)]))
-      case ActionType.Subtract:
-        return aux(rest, tokens.concat([createOperator(MathOperatorType.Subtract)]))
-      case ActionType.Multiply:
-        return aux(rest, tokens.concat([createOperator(MathOperatorType.Multiply)]))
-      case ActionType.Divide:
-        return aux(rest, tokens.concat([createOperator(MathOperatorType.Divide)]))
-      case ActionType.Percent:
-        return aux(rest, tokens.concat([createOperator(MathOperatorType.Percent)]))
-      case ActionType.Mod:
-        return aux(rest, tokens.concat([createOperator(MathOperatorType.Mod)]))
-      case ActionType.Exponent:
-        return aux(rest, tokens.concat([createOperator(MathOperatorType.Exponent)]))
-      case ActionType.Root:
-        return aux(rest, tokens.concat([createOperator(MathOperatorType.Root)]))
-      case ActionType.OpenBlock:
-        return aux(rest, tokens.concat([createBlock(MathBlockType.OpenParenthesis)]))
-      case ActionType.CloseBlock:
-        return aux(rest, tokens.concat([createBlock(MathBlockType.CloseParenthesis)]))
-      default:
-        return aux(rest, tokens)
-    }
-  }
-  return aux(actions, [])
+  return Ok(tokens)
 }

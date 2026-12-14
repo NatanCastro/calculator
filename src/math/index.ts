@@ -1,28 +1,24 @@
 import { Err, Ok, type Result } from "ts-results"
-import type { Actions } from "../action"
-import { tokensFromActions } from "./tokenizer"
-import { analyze } from "./analyzer"
-import { createAST } from "./ast"
-import { interpret } from "./interpreter"
+import type { Actions } from "../action/types"
+import { MathException, type MathError } from "./error"
+import { evaluate } from "./evaluate"
+import { parse } from "./parser"
+import { tokenize } from "./tokenizer"
 
-export * from "./ast"
-export * from "./tokenizer"
-export * from "./analyzer"
+export type { MathError } from "./error"
 
-export function run(expression: Actions): Result<number, string> {
-  const optionTokens = tokensFromActions(expression)
-  if (optionTokens.none) {
-    console.log("Error")
+/** Evaluates the calculator's action list. Never throws for bad input. */
+export function run(actions: Actions): Result<number, MathError> {
+  const tokens = tokenize(actions)
+  if (tokens.err) {
+    return tokens
   }
-  const tokens = optionTokens.unwrap()
-
-  const error = analyze(structuredClone(tokens))
-  if (error.some) {
-    return Err(error.val)
+  try {
+    return Ok(evaluate(parse(tokens.val)))
+  } catch (error) {
+    if (error instanceof MathException) {
+      return Err(error.error)
+    }
+    throw error
   }
-  const ast = createAST(structuredClone(tokens))
-
-  const result = interpret(ast)
-
-  return Ok(result)
 }

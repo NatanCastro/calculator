@@ -1,5 +1,24 @@
-# Vue 3 + TypeScript + Vite
+# Calculator
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+A calculator built with Vue 3, TypeScript and Vite. Expressions are evaluated by a small
+hand-written tokenizer, recursive descent parser and evaluator in [`src/math`](src/math).
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+## Features
+
+- `+ - * /`, `mod` (floored), `%` (`a % b` = a/100 × b), `^` (right associative) and parentheses
+- `√`: `√16` is the square root; `3√27` is the cube root of 27 (index on the left, as in ∛27)
+- Negative numbers (`-5`, `2 * -3`), `π`, and implicit multiplication (`2π`, `2(3+1)`)
+- After `enter`, typing an operator keeps calculating from the result; typing a digit starts over
+- Clear errors in the display (division by zero, missing parenthesis, …)
+- Keyboard: digits, `, .`, `+ - * / ^ % ( )`, `Enter`/`=`, `Backspace`, `Esc` (clear),
+  `p` (π), `r` (√), `m` (mod)
+
+## Scripts
+
+```bash
+pnpm install
+pnpm dev      # development server
+pnpm test     # unit tests (Vitest)
+pnpm lint     # ESLint
+pnpm build    # type check and production build
+```

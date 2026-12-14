@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Calculator from './components/calculator/Calculator.vue'
+import CalculatorPanel from './components/calculator/CalculatorPanel.vue'
 </script>
 
 <template>
@@ -7,7 +7,7 @@ import Calculator from './components/calculator/Calculator.vue'
     <div id="bg-image">
       <img src="/background-image.jpg" alt="background-image" />
     </div>
-    <Calculator />
+    <CalculatorPanel />
   </div>
 </template>
 

@@ -1,12 +1,10 @@
 <script setup lang="ts">
-const props = defineProps<{
-  value: string,
-  action: (event: Event) => void
-}>()
+defineProps<{ value: string; label?: string }>()
+defineEmits<{ press: [value: string] }>()
 </script>
 
 <template>
-  <button @click="(event) => props.action(event)" class="button" :data-value="props.value">
+  <button type="button" class="button" :aria-label="label" @click="$emit('press', value)">
     {{ value }}
   </button>
 </template>
