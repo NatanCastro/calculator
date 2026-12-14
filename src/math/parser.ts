@@ -90,21 +90,21 @@ export function parse(tokens: MathToken[]): ASTNode {
       index++
       const inner = expression()
       if (peek()?.id !== "close") {
-        throw new MathException(mathError("Missing closing parenthesis", token.position))
+        throw new MathException(mathError("Faltou fechar o parêntese", token.position))
       }
       index++
       return inner
     }
-    throw new MathException(mathError("Expected a number", token?.position ?? endPosition))
+    throw new MathException(mathError("Faltou um número", token?.position ?? endPosition))
   }
 
   if (tokens.length === 0) {
-    throw new MathException(mathError("Empty expression", 0))
+    throw new MathException(mathError("Expressão vazia", 0))
   }
   const ast = expression()
   const leftover = peek()
   if (leftover) {
-    throw new MathException(mathError(`Unexpected ${leftover.text}`, leftover.position))
+    throw new MathException(mathError(`Símbolo inesperado: ${leftover.text}`, leftover.position))
   }
   return ast
 }

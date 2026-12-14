@@ -14,7 +14,7 @@ describe("press", () => {
 
   it("shows the error message instead of throwing", () => {
     const state = pressAll(["2", "+", "enter"])
-    expect(state.output).toEqual({ kind: "error", message: "Expected a number" })
+    expect(state.output).toEqual({ kind: "error", message: "Faltou um número" })
   })
 
   it("does nothing on enter with an empty expression", () => {

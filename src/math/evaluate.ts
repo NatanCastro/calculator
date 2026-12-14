@@ -9,7 +9,7 @@ function fail(message: string, position: number): never {
 /** n-th root of x; odd roots of negative numbers stay real (∛-8 = -2). */
 function nthRoot(x: number, n: number, position: number): number {
   if (n === 0) {
-    fail("Root index cannot be zero", position)
+    fail("O índice da raiz não pode ser zero", position)
   }
   if (x >= 0) {
     return Math.pow(x, 1 / n)
@@ -17,7 +17,7 @@ function nthRoot(x: number, n: number, position: number): number {
   if (Number.isInteger(n) && Math.abs(n) % 2 === 1) {
     return -Math.pow(-x, 1 / n)
   }
-  return fail("Even root of a negative number", position)
+  return fail("Raiz par de número negativo", position)
 }
 
 function apply(node: ASTNode): number {
@@ -47,11 +47,11 @@ function apply(node: ASTNode): number {
         case MathOperatorType.Multiply:
           return left * right
         case MathOperatorType.Divide:
-          return right === 0 ? fail("Cannot divide by zero", node.position) : left / right
+          return right === 0 ? fail("Não é possível dividir por zero", node.position) : left / right
         case MathOperatorType.Mod:
           // Floored modulo: the result has the sign of the divisor.
           return right === 0
-            ? fail("Cannot divide by zero", node.position)
+            ? fail("Não é possível dividir por zero", node.position)
             : left - Math.floor(left / right) * right
         case MathOperatorType.Percent:
           return (left / 100) * right
@@ -69,10 +69,10 @@ function apply(node: ASTNode): number {
 export function evaluate(node: ASTNode): number {
   const value = apply(node)
   if (Number.isNaN(value)) {
-    fail("Undefined result", node.position)
+    fail("Resultado indefinido", node.position)
   }
   if (!Number.isFinite(value)) {
-    fail("Result is too large", node.position)
+    fail("Resultado grande demais", node.position)
   }
   return value
 }

@@ -56,19 +56,19 @@ describe("run", () => {
   })
 
   it.each([
-    [[], "Empty expression"],
-    [["2", "+"], "Expected a number"],
-    [["+"], "Expected a number"],
-    [["(", "2"], "Missing closing parenthesis"],
-    [["2", ")"], "Unexpected )"],
-    [["(", ")"], "Expected a number"],
-    [["1", ",", "2", ",", "3"], "Invalid number"],
-    [["1", "/", "0"], "Cannot divide by zero"],
-    [["1", "/", "(", "1", "-", "1", ")"], "Cannot divide by zero"],
-    [["5", "mod", "0"], "Cannot divide by zero"],
-    [["2", "√", "-", "4"], "Even root of a negative number"],
-    [["0", "√", "4"], "Root index cannot be zero"],
-    [["1", "0", "^", "4", "0", "0"], "Result is too large"],
+    [[], "Expressão vazia"],
+    [["2", "+"], "Faltou um número"],
+    [["+"], "Faltou um número"],
+    [["(", "2"], "Faltou fechar o parêntese"],
+    [["2", ")"], "Símbolo inesperado: )"],
+    [["(", ")"], "Faltou um número"],
+    [["1", ",", "2", ",", "3"], "Número inválido"],
+    [["1", "/", "0"], "Não é possível dividir por zero"],
+    [["1", "/", "(", "1", "-", "1", ")"], "Não é possível dividir por zero"],
+    [["5", "mod", "0"], "Não é possível dividir por zero"],
+    [["2", "√", "-", "4"], "Raiz par de número negativo"],
+    [["0", "√", "4"], "O índice da raiz não pode ser zero"],
+    [["1", "0", "^", "4", "0", "0"], "Resultado grande demais"],
   ])("%j fails with %s", (keys, message) => {
     const result = evaluate(...keys)
     expect(result.err).toBe(true)

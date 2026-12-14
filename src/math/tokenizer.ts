@@ -51,7 +51,7 @@ export function tokenize(actions: Actions): Result<MathToken[], MathError> {
       const normalized = text.replace(/,/g, ".")
       const value = Number(normalized.startsWith(".") ? `0${normalized}` : normalized)
       if ((normalized.match(/\./g) ?? []).length > 1 || Number.isNaN(value)) {
-        return Err(mathError("Invalid number", start))
+        return Err(mathError("Número inválido", start))
       }
       tokens.push({ id: "number", value, text, position: start })
       continue
