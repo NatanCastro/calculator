@@ -1,24 +1,25 @@
-# Calculator
+# Calculadora
 
-A calculator built with Vue 3, TypeScript and Vite. Expressions are evaluated by a small
-hand-written tokenizer, recursive descent parser and evaluator in [`src/math`](src/math).
+Uma calculadora feita com Vue 3, TypeScript e Vite. As expressões são avaliadas por um
+tokenizador, um parser de descida recursiva e um avaliador escritos à mão, em [`src/math`](src/math).
 
-## Features
+## Funcionalidades
 
-- `+ - * /`, `mod` (floored), `%` (`a % b` = a/100 × b), `^` (right associative) and parentheses
-- `√`: `√16` is the square root; `3√27` is the cube root of 27 (index on the left, as in ∛27)
-- Negative numbers (`-5`, `2 * -3`), `π`, and implicit multiplication (`2π`, `2(3+1)`)
-- After `enter`, typing an operator keeps calculating from the result; typing a digit starts over
-- Clear errors in the display (division by zero, missing parenthesis, …)
-- Keyboard: digits, `, .`, `+ - * / ^ % ( )`, `Enter`/`=`, `Backspace`, `Esc` (clear),
+- `+ - * /`, `mod` (resto com divisão arredondada para baixo), `%` (`a % b` = a/100 × b),
+  `^` (associativo à direita) e parênteses
+- `√`: `√16` é a raiz quadrada; `3√27` é a raiz cúbica de 27 (índice à esquerda, como em ∛27)
+- Números negativos (`-5`, `2 * -3`), `π` e multiplicação implícita (`2π`, `2(3+1)`)
+- Depois do `enter`, um operador continua a conta a partir do resultado; um dígito começa outra
+- Mensagens de erro claras no visor (divisão por zero, parêntese sem fechar, …)
+- Teclado: dígitos, `, .`, `+ - * / ^ % ( )`, `Enter`/`=`, `Backspace`, `Esc` (limpar),
   `p` (π), `r` (√), `m` (mod)
 
 ## Scripts
 
 ```bash
 pnpm install
-pnpm dev      # development server
-pnpm test     # unit tests (Vitest)
+pnpm dev      # servidor de desenvolvimento
+pnpm test     # testes unitários (Vitest)
 pnpm lint     # ESLint
-pnpm build    # type check and production build
+pnpm build    # checagem de tipos e build de produção
 ```
